@@ -1,4 +1,5 @@
 # GoReleaser config for local/CI dry-runs. Do not publish from CI by default.
+# Compatible with GoReleaser v2.5.x (CI pins ~2.5.0).
 version: 2
 
 project_name: skrub-extracts
@@ -24,14 +25,14 @@ builds:
       - goos: windows
         goarch: arm64
     ldflags:
-      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}}
+      - -s -w
 
 archives:
   - id: default
-    formats: [tar.gz]
+    format: tar.gz
     format_overrides:
       - goos: windows
-        formats: [zip]
+        format: zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
 checksum:
