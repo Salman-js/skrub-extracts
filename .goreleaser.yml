@@ -1,0 +1,48 @@
+# GoReleaser config for local/CI dry-runs. Do not publish from CI by default.
+version: 2
+
+project_name: skrub-extracts
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: skrub-extracts
+    main: ./cmd/skrub-extracts
+    binary: skrub-extracts
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}}
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+release:
+  disable: true
