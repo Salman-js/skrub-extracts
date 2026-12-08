@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: vet · lint · test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache: true
+
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: v1.64.5
+          args: --timeout=5m
+
+      - name: Unit + integration tests
+        run: go test ./... -count=1 -timeout 10m
+        env:
+          EXTRACT_ALLOW_PRIVATE_URLS: "true"
+
+      - name: Build CLI
+        run: go build -o /tmp/skrub-extracts ./cmd/skrub-extracts && /tmp/skrub-extracts --help
+
+  goreleaser:
+    name: goreleaser (snapshot)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache: true
+
+      - name: GoReleaser dry-run
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~2.5.0"
+          args: release --snapshot --clean --skip=publish

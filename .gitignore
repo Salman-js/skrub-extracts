@@ -1,0 +1,10 @@
+/skrub-extract-out/
+/dist/
+/bin/
+*.exe
+*.test
+coverage.out
+.idea/
+.vscode/
+*.jpg
+result.json
